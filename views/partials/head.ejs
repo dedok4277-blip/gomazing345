@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title><%= typeof title !== 'undefined' && title ? title + ' — ' : '' %><%= site.name %></title>
+<script>document.documentElement.classList.add('js')</script>
+<noscript><style>.meter-bar i{transform:scaleX(var(--p,0))}</style></noscript>
+<link rel="stylesheet" href="/css/style.css?v=<%= v %>">
+<script src="/js/app.js?v=<%= v %>" defer></script>
+</head>
+<body>
+<canvas class="snow" aria-hidden="true"></canvas>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top" id="top">
+  <a class="logo" href="/"><span class="logo-dot"></span><%= site.name %></a>
+  <nav>
+    <a href="/news" class="<%= path.startsWith('/news') ? 'on' : '' %>">Новости</a>
+    <a href="/rating" class="<%= path === '/rating' ? 'on' : '' %>">Рейтинг</a>
+    <a href="/shop" class="<%= path === '/shop' ? 'on' : '' %>">Магазин</a>
+    <a href="/rules" class="<%= path === '/rules' ? 'on' : '' %>">Правила</a>
+    <a href="/play" class="<%= path === '/play' ? 'on' : '' %>">Как играть</a>
+  </nav>
+  <div class="acc">
+    <% if (user) { %>
+      <% if (user.isAdmin) { %><a href="/admin">Админка</a><% } %>
+      <a class="btn small" href="/cabinet"><%= user.username %></a>
+    <% } else { %>
+      <a class="btn small" href="/login">Войти</a>
+    <% } %>
+  </div>
+</header>
+<main>
+<% if (flash) { %><div class="flash"><%= flash %></div><% } %>

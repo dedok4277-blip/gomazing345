@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: gomazing-site
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: PUBLIC_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: 3306
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: SERVER_NAME
+        value: Gomazing 5.0
+      - key: SERVER_IP
+        sync: false
+      - key: SERVER_PORT
+        value: 2977
+      - key: DISCORD_URL
+        value: https://discord.gg/
+      - key: SITE_ADMIN_LEVEL
+        value: 6
+      - key: MUSIC_MIN_ADMIN_LEVEL
+        value: 0
+      - key: MUSIC_PER_PLAYER
+        value: 5

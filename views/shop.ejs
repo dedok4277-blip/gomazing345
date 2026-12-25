@@ -1,0 +1,22 @@
+<%- include('partials/head', { title: 'Магазин' }) %>
+<h1 class="page-h">Магазин</h1>
+<% if (user && canBuy) { %><p class="sub">Ваш баланс: <b><%= val(user.donate) %></b> доната. Пополнить баланс можно у администрации в Discord.</p>
+<% } else if (user) { %><p class="sub">Покупки скоро откроются.</p>
+<% } else { %><p class="sub"><a href="/login">Войдите</a>, чтобы покупать.</p><% } %>
+<div class="cards">
+  <% products.forEach(p => { %>
+    <div class="card spot">
+      <h3><%= p.name %></h3>
+      <p><%= p.description %></p>
+      <div class="price"><%= num(p.price) %> доната</div>
+      <% if (user && canBuy) { %>
+      <form method="post" action="/shop/buy/<%= p.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn small">Купить</button>
+      </form>
+      <% } %>
+    </div>
+  <% }) %>
+  <% if (!products.length) { %><p class="empty">Товаров пока нет.</p><% } %>
+</div>
+<%- include('partials/foot') %>

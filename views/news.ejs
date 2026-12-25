@@ -1,0 +1,9 @@
+<%- include('partials/head', { title: 'Новости' }) %>
+<h1 class="page-h">Новости</h1>
+<div class="stack">
+  <% news.forEach(n => { %>
+    <a class="card wide spot" href="/news/<%= n.id %>"><time><%= fmt(n.created_at) %></time><h3><%= n.title %></h3><p><%= n.preview %></p></a>
+  <% }) %>
+  <% if (!news.length) { %><p class="empty">Новостей пока нет.</p><% } %>
+</div>
+<%- include('partials/foot') %>

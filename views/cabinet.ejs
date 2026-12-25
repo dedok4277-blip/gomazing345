@@ -1,0 +1,73 @@
+<%- include('partials/head', { title: 'Кабинет' }) %>
+<div class="cabinet-h">
+  <div class="cabinet-av"><%= user.username.charAt(0).toUpperCase() %></div>
+  <div>
+    <h1 class="page-h"><%= user.username %></h1>
+    <p class="sub">Личный кабинет игрока</p>
+  </div>
+</div>
+
+<div class="stats">
+  <% if (user.level !== null) { %><div><span>Уровень</span><b><%= val(user.level) %></b></div><% } %>
+  <div><span>Деньги</span><b><%= val(user.money) %> ₽</b></div>
+  <% if (user.donate !== null) { %><div><span>Донат</span><b><%= val(user.donate) %></b></div><% } %>
+  <% if (user.hours !== null) { %><div><span>Часов в игре</span><b><%= val(user.hours) %></b></div><% } %>
+</div>
+
+<section class="panel">
+  <h2>Информация об аккаунте</h2>
+  <% if (info) { %>
+    <div class="line"><span>Уровень аккаунта</span><b><%= info.level || '—' %></b><span class="muted"><%= info.exp && info.exp_next ? '(' + info.exp + ' / ' + info.exp_next + ')' : '' %></span></div>
+    <div class="line"><span>AMAZING PLUS</span><b><%= info.premium ? 'Активен' : 'Нет' %></b><%= info.premium ? '' : ' <a href="/shop" class="btn ghost small">Получить</a>' %></div>
+    <div class="line"><span>Общее состояние</span><b><%= val(info.money) %> ₽</b></div>
+    <div class="line"><span>Личный транспорт</span><b><%= info.vehicle ? 'Есть' : 'Нет' %></b></div>
+    <div class="line"><span>Личное жилье</span><b><%= info.house ? 'Есть' : 'Нет' %></b></div>
+    <div class="line"><span>Бизнес</span><b><%= info.business ? 'Есть' : 'Нет' %></b></div>
+    <div class="line"><span>Закусочная</span><b><%= info.snack_bar ? 'Есть' : 'Нет' %></b></div>
+    <div class="line"><span>Павильон</span><b><%= info.pavilion ? 'Есть' : 'Нет' %></b></div>
+    <div class="line"><span>Семейное положение</span><b><%= info.family_status || '—' %></b></div>
+    <div class="line"><span>Работа</span><b><%= info.job || '—' %></b></div>
+    <div class="line"><span>Организация</span><b><%= info.organization || '—' %></b></div>
+    <div class="line"><span>Должность</span><b><%= info.job_rank || info.org_rank || '—' %></b></div>
+    <div class="line"><span>Уровень розыска</span><b><%= info.wanted_level !== null && info.wanted_level !== undefined ? info.wanted_level : '0' %></b></div>
+    <div class="line"><span>Скин</span><b><%= info.skin !== null && info.skin !== undefined ? info.skin : '—' %></b></div>
+  <% } else { %><p class="empty">Информация недоступна.</p><% } %>
+</section>
+
+<section class="panel" id="music">
+  <h2>Моя музыка</h2>
+  <% if (canUpload) { %>
+    <p class="muted">Загрузите mp3 до 15 МБ (до <%= user.isAdmin ? '∞' : perUser %> треков). В игре трек появится в списке команды /music.</p>
+    <form class="auth flat spot" method="post" action="/cabinet/music?_csrf=<%= csrf %>" enctype="multipart/form-data">
+      <label>Название<input name="title" maxlength="64" placeholder="Например: Моя песня"></label>
+      <label>Файл<input type="file" name="track" accept=".mp3,audio/mpeg" required></label>
+      <button class="btn small">Загрузить трек</button>
+    </form>
+  <% } else { %><p class="muted">Загрузка музыки вам пока недоступна.</p><% } %>
+  <% tracks.forEach(t => { %>
+    <div class="line track"><span><%= t.title %></span><audio controls preload="none" src="<%= t.url %>"></audio>
+      <form method="post" action="/cabinet/music/<%= t.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small">Удалить</button></form></div>
+  <% }) %>
+  <% if (!tracks.length) { %><p class="empty">Своих треков пока нет.</p><% } %>
+</section>
+
+<div class="two">
+  <section class="panel">
+    <h2>Покупки</h2>
+    <% if (!purchases.length) { %><p class="empty">Покупок пока нет. Загляните в <a href="/shop">магазин</a>.</p><% } %>
+    <% purchases.forEach(p => { %>
+      <div class="line"><span><%= p.product_name %></span><span class="muted"><%= p.delivered ? 'выдано' : 'ждёт входа в игру' %></span></div>
+    <% }) %>
+  </section>
+  <section class="panel">
+    <h2>Смена пароля</h2>
+    <form method="post" action="/cabinet/password" class="auth flat spot">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>Старый пароль<input type="password" name="old" required autocomplete="current-password"></label>
+      <label>Новый пароль<input type="password" name="next" required minlength="6" autocomplete="new-password"></label>
+      <button class="btn small">Сменить пароль</button>
+    </form>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small">Выйти</button></form>
+  </section>
+</div>
+<%- include('partials/foot') %>

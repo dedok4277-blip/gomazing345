@@ -1,0 +1,19 @@
+<%- include('partials/head', { title: 'Рейтинг' }) %>
+<h1 class="page-h">Рейтинг игроков</h1>
+<% const names = { level: 'По уровню', money: 'По деньгам', hours: 'По часам' } %>
+<div class="tabs">
+  <% tabs.forEach(t => { %><a class="<%= by === t ? 'on' : '' %>" href="/rating?by=<%= t %>"><%= names[t] %></a><% }) %>
+</div>
+<div class="scroll"><table>
+  <thead><tr><th>#</th><th>Игрок</th><% if (tabs.includes('level')) { %><th>Уровень</th><% } %><th>Деньги</th><% if (tabs.includes('hours')) { %><th>Часов</th><% } %></tr></thead>
+  <tbody>
+  <% rows.forEach((r, i) => { %>
+    <tr class="<%= i < 3 ? 'top3' : '' %>"><td><%= i + 1 %></td><td><%= r.username %></td>
+      <% if (tabs.includes('level')) { %><td><%= val(r.level) %></td><% } %>
+      <td><%= val(r.money) %> ₽</td>
+      <% if (tabs.includes('hours')) { %><td><%= val(r.hours) %></td><% } %></tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% if (!rows.length) { %><p class="empty">Пока ни одного игрока.</p><% } %>
+<%- include('partials/foot') %>
