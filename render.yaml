@@ -12,7 +12,7 @@ services:
       - key: SESSION_SECRET
         sync: false
       - key: DB_HOST
-        sync: false
+        value: 185.207.214.14
       - key: DB_PORT
         value: 3306
       - key: DB_USER
