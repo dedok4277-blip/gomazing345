@@ -12,14 +12,14 @@ router.use((req, res, next) => {
 const back = (req, res, msg) => { req.session.flash = msg; res.redirect('/admin'); };
 
 router.get('/', wrap(async (req, res) => {
-  const q = String(req.query.q || '').trim().replace(/[%_]/g, '');
+  const q = String(req.query.q || '').trim().replace(/[!%_]/g, '!$&');
   const [users] = await db.query(
     `SELECT id, \`${A.c.nick}\` AS username, ${A.sel('email')}, ${A.sel('admin', 'admin_level')}, ${A.sel('donate')}, ${A.sel('banned')}
-     FROM ${A.table} ${q ? `WHERE \`${A.c.nick}\` LIKE ?` : ''} ORDER BY id DESC LIMIT 30`, q ? ['%' + q + '%'] : []);
+     FROM ${A.table} ${q ? `WHERE \`${A.c.nick}\` LIKE ? ESCAPE '!'` : ''} ORDER BY id DESC LIMIT 30`, q ? ['%' + q + '%'] : []);
   const [news] = await db.query('SELECT id, title FROM gomaz_news ORDER BY id DESC LIMIT 30');
   const [products] = await db.query('SELECT * FROM gomaz_products ORDER BY price');
-  const [music] = await db.query('SELECT * FROM gomaz_music ORDER BY id DESC');
-  res.render('admin', { users, news, products, music, q, hasDonate: !!A.c.donate, hasBan: !!A.c.banned });
+  const [music] = await db.query('SELECT t.id,t.title,t.artist,t.media_token,a.nickname owner_name FROM gomazing_audio_tracks t LEFT JOIN gomazing_accounts a ON a.id=t.account_id WHERE t.account_id>0 AND t.active=1 AND t.media_token IS NOT NULL ORDER BY t.id DESC LIMIT 100');
+  res.render('admin', { users, news, products, music, q:String(req.query.q||'').trim(), hasDonate: !!A.c.donate, hasBan: !!A.c.banned });
 }));
 
 router.post('/user/:id/donate', wrap(async (req, res) => {
@@ -57,5 +57,14 @@ router.post('/product/:id/delete', wrap(async (req, res) => {
   await db.query('DELETE FROM gomaz_products WHERE id = ?', [Number(req.params.id)]);
   back(req, res, 'Товар удалён.');
 }));
-// Загрузка и удаление музыки — в routes/cabinet.js (/cabinet/music), админ может удалять любые треки
-module.exports = router;
+router.post('/music/:id/delete',wrap(async(req,res)=>{
+ if(!req.app.locals.storage)return back(req,res,'Сначала подключите хранилище.')
+ const id=Number(req.params.id)
+ const [[t]]=await db.execute('SELECT account_id FROM gomazing_audio_tracks WHERE id=? AND active=1 AND account_id>0 AND media_token IS NOT NULL',[id])
+ if(!t)return back(req,res,'Трек уже недоступен.')
+ const music=require('../lib/music')
+ const ids=(await music.queue(t.account_id)).map(x=>x.id)
+ await music.change(t.account_id,'delete',id,ids)
+ back(req,res,'Трек удалён из игрового каталога.')
+}))
+module.exports=router

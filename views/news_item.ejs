@@ -1,8 +1,0 @@
-<%- include('partials/head', { title: item.title }) %>
-<article class="prose">
-  <a class="back" href="/news">К новостям</a>
-  <time><%= fmt(item.created_at) %></time>
-  <h1><%= item.title %></h1>
-  <div class="body"><%= item.body %></div>
-</article>
-<%- include('partials/foot') %>

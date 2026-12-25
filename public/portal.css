@@ -1,0 +1,20 @@
+.management{min-height:70vh}.management .panel,.orders{margin-top:22px}
+.management .card{padding:30px;border-radius:22px;display:grid;gap:14px;background:white;border:1px solid var(--edge);align-content:start}
+.management .cards{margin-top:28px}.management .price{font-weight:800;color:var(--accent);font-size:22px}
+.management .page-h{font:900 clamp(25px,4vw,47px)/1.2 var(--wide);margin-bottom:20px}
+.management .page-h::before{content:'';display:inline-block;background:var(--accent);height:.76em;width:.17em;border-radius:6px;margin-right:.37em}
+.management .btn{background:var(--accent);border-radius:11px;padding:12px 19px;font-weight:800;color:white}.management .ghost{background:#ffedf1;color:var(--accent)}
+.management input,.management textarea{width:100%;margin-top:5px;border:1px solid #dfe3e9;border-radius:10px;padding:12px 14px;font:inherit;background:#f7f9fc;color:#191c27}
+.management .inline input,.management .acts input{margin:0;width:180px}.management textarea{min-height:115px}
+.management .auth,.management .inline,.management .acts form,.trackrow{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:15px 0}
+.management .auth label{flex:1;min-width:min(100%,230px)}
+.management .scroll{overflow:auto}.management table{width:100%;text-align:left;border-collapse:collapse}
+.management td,.management th{padding:10px 15px;border-bottom:1px solid var(--edge)}
+.management .line{padding:12px 0;border-bottom:1px solid var(--edge);flex-wrap:wrap;gap:12px;overflow-wrap:anywhere}
+.management .line span{max-width:100%}.management .trackrow small{display:block;color:var(--muted)}
+.management .sub a{color:var(--accent);font-weight:bold}.management .acts input{width:100px}
+.management audio{max-width:100%}.orders p{overflow-wrap:anywhere}
+@media(max-width:970px){aside.panel button[data-do=logout]{grid-column:1/-1;flex-direction:row;border-top:1px solid #e8ebf2}}
+.bar .login span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:1001px) and (max-width:1380px){header nav{gap:14px;margin-left:0}header nav a{font-size:13px}.bar .quick{display:none}}
+@media(max-width:680px){.management .panel{padding:16px}.management .line{align-items:flex-start}.management h2{font-size:21px}}

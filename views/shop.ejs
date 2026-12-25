@@ -1,7 +1,7 @@
 <%- include('partials/head', { title: 'Магазин' }) %>
 <h1 class="page-h">Магазин</h1>
 <% if (user && canBuy) { %><p class="sub">Ваш баланс: <b><%= val(user.donate) %></b> доната. Пополнить баланс можно у администрации в Discord.</p>
-<% } else if (user) { %><p class="sub">Покупки скоро откроются.</p>
+<% } else if (user) { %><p class="sub">Сейчас доступен просмотр товаров.</p>
 <% } else { %><p class="sub"><a href="/login">Войдите</a>, чтобы покупать.</p><% } %>
 <div class="cards">
   <% products.forEach(p => { %>

@@ -54,15 +54,14 @@
 
 <section class="panel">
   <h2>Аудиосистема</h2>
-  <p class="muted">Здесь все треки игроков. Загрузить свой можно и в личном кабинете. Админ удаляет любые.</p>
-  <form class="auth flat" method="post" action="/cabinet/music?_csrf=<%= csrf %>" enctype="multipart/form-data">
-    <label>Название<input name="title" maxlength="64" required></label>
-    <label>Файл<input type="file" name="track" accept=".mp3,audio/mpeg" required></label>
-    <button class="btn small">Загрузить трек</button>
-  </form>
-  <% music.forEach(t => { %>
-    <div class="line track"><span>#<%= t.id %> <%= t.title %><% if (t.owner_name) { %> <span class="muted">· <%= t.owner_name %></span><% } %></span><audio controls preload="none" src="<%= t.url %>"></audio>
-      <form method="post" action="/cabinet/music/<%= t.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small">Удалить</button></form></div>
+  <p class="muted">Последние 100 загрузок. <a class="more" href="/#audio">Открыть свой плейлист →</a></p>
+  <% music.forEach(t=>{ %>
+  <div class="line trackrow">
+    <div><b><%= t.title %></b><small><%= t.artist %> · <%= t.owner_name %></small></div>
+    <audio controls preload="none" src="/media/music/<%= t.media_token %>.mp3"></audio>
+    <form method="post" action="/admin/music/<%= t.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost small">Удалить</button></form>
+  </div>
   <% }) %>
+  <% if(!music.length){ %><p>Загрузок пока нет.</p><% } %>
 </section>
 <%- include('partials/foot') %>

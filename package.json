@@ -1,8 +1,12 @@
 {
   "name": "gomazing-site",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "private": true,
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "start": "node server.js",
+    "check-db": "node --env-file-if-exists=.env check-db.js",
+    "test": "node --test test/*.test.js"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "compression": "^1.7.5",

@@ -1,37 +1,35 @@
 services:
   - type: web
-    name: gomazing-site
-    env: node
-    buildCommand: npm install
+    name: gomazing-venera
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
     startCommand: npm start
+    healthCheckPath: /healthz
     envVars:
-      - key: PORT
-        value: 3000
-      - key: PUBLIC_URL
-        sync: false
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
       - key: SESSION_SECRET
-        sync: false
+        generateValue: true
+      - key: PUBLIC_URL
+        value: https://gomazing5.online
       - key: DB_HOST
-        value: 185.207.214.14
+        sync: false
       - key: DB_PORT
-        value: 3306
+        value: "3306"
+      - key: DB_TLS
+        value: "on"
+      - key: DB_NAME
+        sync: false
       - key: DB_USER
         sync: false
       - key: DB_PASSWORD
         sync: false
-      - key: DB_NAME
-        sync: false
-      - key: SERVER_NAME
-        value: Gomazing 5.0
+      - key: MUSIC_STORAGE
+        value: mysql
       - key: SERVER_IP
-        sync: false
+        value: "185.207.214.14"
       - key: SERVER_PORT
-        value: 2977
-      - key: DISCORD_URL
-        value: https://discord.gg/
-      - key: SITE_ADMIN_LEVEL
-        value: 6
-      - key: MUSIC_MIN_ADMIN_LEVEL
-        value: 0
-      - key: MUSIC_PER_PLAYER
-        value: 5
+        value: "2977"
