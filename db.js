@@ -82,6 +82,11 @@ async function init() {
     position TINYINT UNSIGNED NOT NULL DEFAULT 0,
     PRIMARY KEY(account_id,track_id), KEY(track_id)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  await db.query(`CREATE TABLE IF NOT EXISTS sessions (
+    session_id VARCHAR(128) NOT NULL PRIMARY KEY,
+    expires INT(11) UNSIGNED NOT NULL,
+    data TEXT
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
   const [mc] = await db.query("SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'gomaz_music'");
   const mcs = new Set(mc.map(r => r.c));
   if (!mcs.has('owner_id')) await db.query('ALTER TABLE gomaz_music ADD COLUMN owner_id INT NULL');

@@ -1,9 +1,11 @@
 const crypto = require('crypto');
 // Токен и сессия создаются только для вошедших и на странице входа: у обычных посетителей нет записи в базе
 exports.attach = (req, res, next) => {
+  if (req.path === '/login' && !req.session.csrf) {
+    req.session.csrf = crypto.randomBytes(16).toString('hex');
+  }
   if (req.session.uid || req.session.csrf || req.path === '/login') {
-    if (!req.session.csrf) req.session.csrf = crypto.randomBytes(16).toString('hex');
-    res.locals.csrf = req.session.csrf;
+    res.locals.csrf = req.session.csrf || '';
   } else res.locals.csrf = '';
   next();
 };
