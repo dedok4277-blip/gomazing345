@@ -50,7 +50,7 @@ router.post('/cabinet/password', need, wrap(async (req, res) => {
 router.post('/cabinet/music', need, upload.single('track'), wrap(async (req, res) => {
   const discard = () => { if (req.file) fs.rm(req.file.path, { force: true }, () => {}); };
   const u = res.locals.user;
-  if (!csrf.ok(req)) { discard(); return res.status(403).render('error', { code: 403, text: 'Форма устарела. Обновите страницу.' }); }
+  if (!csrf.ok(req)) { discard(); console.error('music upload csrf fail, ip=', req.ip); return res.status(403).render('error', { code: 403, text: 'Форма устарела. Обновите страницу.' }); }
   if (!(u.isAdmin || Number(u.admin_level) >= MIN_LEVEL)) { discard(); req.session.flash = 'Загрузка музыки вам недоступна.'; return res.redirect('/cabinet'); }
   if (!req.file) { req.session.flash = 'Выберите mp3-файл.'; return res.redirect('/cabinet'); }
   if (!u.isAdmin) {
@@ -59,15 +59,18 @@ router.post('/cabinet/music', need, upload.single('track'), wrap(async (req, res
   }
   const title = String(req.body.title || '').trim().slice(0, 64) || path.basename(req.file.originalname, '.mp3').slice(0, 64);
   const url = `${process.env.PUBLIC_URL.replace(/\/$/, '')}/music/files/${req.file.filename}`;
-  const [result] = await db.query('INSERT INTO gomaz_music (title, url, owner_id, owner_name) VALUES (?, ?, ?, ?)', [title, url, u.id, u.username]);
-  const musicId = result.insertId;
   try {
-    await db.query('INSERT IGNORE INTO gomazing_audio_tracks (id, account_id, title, artist, duration_ms, url, active) VALUES (?, ?, ?, ?, ?, ?, 1)',
-      [musicId, u.id, title, 'Неизвестно', 60000, url]);
-    await db.query('INSERT IGNORE INTO gomazing_audio_library (account_id, track_id, position) VALUES (?, ?, 0)', [u.id, musicId]);
-  } catch (e) { console.error('audio sync:', e.message); }
-  req.session.flash = 'Трек загружен. В игре он появится в списке /music.';
-  res.redirect('/cabinet');
+    const [result] = await db.query('INSERT INTO gomaz_music (title, url, owner_id, owner_name) VALUES (?, ?, ?, ?)', [title, url, u.id, u.username]);
+    const musicId = result.insertId;
+    console.log('music uploaded: id=', musicId, 'user=', u.id);
+    try {
+      await db.query('INSERT IGNORE INTO gomazing_audio_tracks (id, account_id, title, artist, duration_ms, url, active) VALUES (?, ?, ?, ?, ?, ?, 1)',
+        [musicId, u.id, title, 'Неизвестно', 60000, url]);
+      await db.query('INSERT IGNORE INTO gomazing_audio_library (account_id, track_id, position) VALUES (?, ?, 0)', [u.id, musicId]);
+    } catch (e) { console.error('audio sync error:', e.message); }
+    req.session.flash = 'Трек загружен. В игре он появится в списке /music.';
+    res.redirect('/cabinet');
+  } catch (e) { console.error('music upload error:', e.message); discard(); req.session.flash = 'Ошибка загрузки трека: ' + e.message; return res.redirect('/cabinet'); }
 }));
 
 router.post('/cabinet/music/:id/delete', need, wrap(async (req, res) => {
@@ -76,6 +79,7 @@ router.post('/cabinet/music/:id/delete', need, wrap(async (req, res) => {
   if (t && (u.isAdmin || Number(t.owner_id) === u.id)) {
     await db.query('DELETE FROM gomaz_music WHERE id = ?', [t.id]);
     fs.rm(path.join(MUSIC_DIR, path.basename(t.url)), { force: true }, () => {});
+    console.log('music deleted: id=', t.id, 'user=', u.id);
     req.session.flash = 'Трек удалён.';
   } else req.session.flash = 'Нельзя удалить этот трек.';
   res.redirect(req.get('referer') && req.get('referer').includes('/admin') ? '/admin' : '/cabinet');
