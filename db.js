@@ -5,6 +5,7 @@ const pool = mysql.createPool({
   host: e.DB_HOST, port: Number(e.DB_PORT) || 3306,
   user: e.DB_USER, password: e.DB_PASSWORD, database: e.DB_NAME,
   charset: 'utf8mb4', connectionLimit: 10,
+  connectTimeout: 10000, acquireTimeout: 10000,
 });
 const db = pool.promise();
 
