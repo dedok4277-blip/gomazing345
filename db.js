@@ -58,14 +58,17 @@ async function init() {
   await db.query(`CREATE TABLE IF NOT EXISTS gomaz_news (
     id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(150) NOT NULL, body TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4`);
+  console.log('table gomaz_news ensured');
   await db.query(`CREATE TABLE IF NOT EXISTS gomaz_products (
     id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(80) NOT NULL, description VARCHAR(255) NOT NULL DEFAULT '',
     price INT NOT NULL, code VARCHAR(40) NOT NULL) DEFAULT CHARSET=utf8mb4`);
+  console.log('table gomaz_products ensured');
   // Игровой сервер читает эту таблицу: delivered = 0 → выдать товар и поставить 1
   await db.query(`CREATE TABLE IF NOT EXISTS gomaz_purchases (
     id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, product_code VARCHAR(40) NOT NULL,
     product_name VARCHAR(80) NOT NULL, price INT NOT NULL, delivered TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4`);
+  console.log('table gomaz_purchases ensured');
   await db.query(`CREATE TABLE IF NOT EXISTS gomaz_music (
     id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(64) NOT NULL, url VARCHAR(255) NOT NULL,
     owner_id INT NULL, owner_name VARCHAR(32) NULL,
@@ -79,16 +82,19 @@ async function init() {
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY(account_id,active)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  console.log('table gomazing_audio_tracks ensured');
   await db.query(`CREATE TABLE IF NOT EXISTS gomazing_audio_library (
     account_id INT UNSIGNED NOT NULL, track_id INT UNSIGNED NOT NULL,
     position TINYINT UNSIGNED NOT NULL DEFAULT 0,
     PRIMARY KEY(account_id,track_id), KEY(track_id)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  console.log('table gomazing_audio_library ensured');
   await db.query(`CREATE TABLE IF NOT EXISTS sessions (
     session_id VARCHAR(128) NOT NULL PRIMARY KEY,
     expires INT(11) UNSIGNED NOT NULL,
     data TEXT
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  console.log('table sessions ensured');
   const [mc] = await db.query("SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'gomaz_music'");
   const mcs = new Set(mc.map(r => r.c));
   if (!mcs.has('owner_id')) await db.query('ALTER TABLE gomaz_music ADD COLUMN owner_id INT NULL');
