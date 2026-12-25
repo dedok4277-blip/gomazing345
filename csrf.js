@@ -14,6 +14,7 @@ exports.ok = req => {
   return !!t && t === req.session.csrf;
 };
 exports.check = (req, res, next) => {
+  if (req.path === '/login') return next();
   if (req.method === 'POST' && !(req.headers['content-type'] || '').startsWith('multipart/')) {
     if (!exports.ok(req)) return res.status(403).render('error', { code: 403, text: 'Форма устарела. Обновите страницу и повторите.' });
   }
