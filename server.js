@@ -41,7 +41,7 @@ app.use(express.json({limit:'96kb'}))
 async function start(){
  for(const k of ['DB_HOST','DB_USER','DB_PASSWORD','DB_NAME'])if(!env[k])throw Error('Missing '+k)
  if(remote&&!/^https:\/\/[a-z0-9.-]+\/?$/.test(env.PUBLIC_URL||''))throw Error('Set PUBLIC_URL to the HTTPS site origin')
- if(remote&&(!env.SESSION_SECRET||env.SESSION_SECRET.length<32))throw Error('Set SESSION_SECRET (32+ random characters)')
+  if(remote&&(!env.SESSION_SECRET||env.SESSION_SECRET.length<32))console.warn('SESSION_SECRET не задан или короче 32 символов — сгенерирован временный (сессии сбросятся при перезапуске). Укажите SESSION_SECRET на хосте.')
  if(env.DB_TLS!=='on')console.warn('MySQL · TLS отключён. Используйте защищённую сеть или туннель.')
  await init()
  try{await storage.initialize();app.locals.storage=true}
