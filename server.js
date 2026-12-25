@@ -1,5 +1,5 @@
 require('dotenv').config();
-for (const k of ['DB_HOST', 'DB_USER', 'DB_NAME', 'SESSION_SECRET', 'PUBLIC_URL']) {
+for (const k of ['DB_HOST', 'DB_USER', 'DB_NAME', 'PUBLIC_URL']) {
   if (!process.env[k]) { console.error('Заполните в файле .env: ' + k); process.exit(1); }
 }
 const path = require('path');
@@ -23,10 +23,10 @@ app.use('/music/files', express.static(path.join(__dirname, 'uploads', 'music'),
 
 app.use(session({
   name: 'gomaz.sid',
-  secret: process.env.SESSION_SECRET,
+  secret: process.env.SESSION_SECRET || 'fallback_secret_change_me',
   resave: false, saveUninitialized: false,
   store: new MySQLStore({}, pool),
-  cookie: { httpOnly: true, sameSite: 'lax', maxAge: 14 * 864e5, secure: process.env.PUBLIC_URL.startsWith('https') },
+  cookie: { httpOnly: true, sameSite: 'lax', maxAge: 14 * 864e5, secure: false },
 }));
 app.use(async (req, res, next) => {
   try {
