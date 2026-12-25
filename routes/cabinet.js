@@ -7,7 +7,7 @@ const fs = require('fs');
 const { db, pool, A } = require('../db');
 const csrf = require('../csrf');
 const wrap = fn => (req, res, next) => fn(req, res, next).catch(next);
-const need = (req, res, next) => res.locals.user ? next() : res.redirect('/login');
+const need = (req, res, next) => { console.log('cabinet need: user=', !!res.locals.user, 'uid=', req.session.uid); res.locals.user ? next() : res.redirect('/login'); };
 
 const MUSIC_DIR = path.join(__dirname, '..', 'uploads', 'music');
 fs.mkdirSync(MUSIC_DIR, { recursive: true });

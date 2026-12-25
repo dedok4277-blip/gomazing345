@@ -34,8 +34,11 @@ app.use(async (req, res, next) => {
     res.locals.site = { name: process.env.SERVER_NAME || 'Gomazing', ip: first.ip, port: first.port || 7777, discord: process.env.DISCORD_URL || '#' };
     res.locals.user = null;
     if (req.session.uid) {
+      console.log('session uid found:', req.session.uid);
       const [[u]] = await db.query(`SELECT ${A.userSelect} FROM ${A.table} WHERE id = ?`, [req.session.uid]);
-      if (u && !(Number(u.banned) > 0)) { u.isAdmin = Number(u.admin_level) >= A.adminMin; res.locals.user = u; } else req.session.uid = null;
+      if (u && !(Number(u.banned) > 0)) { u.isAdmin = Number(u.admin_level) >= A.adminMin; res.locals.user = u; } else { req.session.uid = null; console.log('session uid invalid, cleared'); }
+    } else {
+      console.log('no session uid, keys:', Object.keys(req.session));
     }
     res.locals.flash = req.session.flash || null; delete req.session.flash;
     res.locals.fmt = d => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
