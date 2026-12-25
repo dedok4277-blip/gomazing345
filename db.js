@@ -70,6 +70,7 @@ async function init() {
     id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(64) NOT NULL, url VARCHAR(255) NOT NULL,
     owner_id INT NULL, owner_name VARCHAR(32) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) DEFAULT CHARSET=utf8mb4`);
+  console.log('table gomaz_music ensured');
   await db.query(`CREATE TABLE IF NOT EXISTS gomazing_audio_tracks (
     id INT UNSIGNED PRIMARY KEY, account_id INT UNSIGNED NOT NULL DEFAULT 0,
     title VARCHAR(96) NOT NULL, artist VARCHAR(96) NOT NULL DEFAULT '',
