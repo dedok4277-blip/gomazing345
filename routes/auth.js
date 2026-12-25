@@ -21,9 +21,13 @@ router.post('/login', wrap(async (req, res) => {
   if (Number(u.banned) > 0) return res.status(403).render('login', { error: 'Аккаунт заблокирован.' });
   fails.delete(req.ip);
   req.session.regenerate(err => {
-    if (err) throw err;
+    if (err) { console.error('session regenerate error:', err); return res.status(500).render('login', { error: 'Ошибка сессии. Попробуйте позже.' }); }
     req.session.uid = u.id;
-    res.redirect('/cabinet');
+    req.session.save(err => {
+      if (err) { console.error('session save error:', err); return res.status(500).render('login', { error: 'Ошибка сессии. Попробуйте позже.' }); }
+      console.log('Login OK: uid=' + u.id + ' ip=' + req.ip);
+      res.redirect('/cabinet');
+    });
   });
 }));
 
